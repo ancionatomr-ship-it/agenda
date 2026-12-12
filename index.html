@@ -31,7 +31,16 @@ main{max-width:720px;margin:auto;padding:14px}
 .info{flex:1;min-width:0;overflow-wrap:anywhere}
 .info small{display:block;font-size:11px;color:#7a849a;text-transform:uppercase;margin-top:4px}
 .obs{margin-top:8px;font-size:14px;color:#4a5368;white-space:pre-wrap}
-.vazio{text-align:center;color:#7a849a;padding:50px 20px}
+.vazio{text-align:center;color:#7a849a;padding:24px 20px}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#fff;border-radius:16px;padding:8px;box-shadow:0 2px 8px #1b22330f}
+#cal .sem{font-size:11px;font-weight:700;color:#7a849a;text-align:center;padding:4px 0;text-transform:uppercase}
+#cal button{border:0;border-radius:10px;height:50px;min-width:0;background:#f3f5f9;color:#1b2233;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+#cal button.culto{background:#f2b84b;font-weight:700}
+#cal button i{width:8px;height:8px;border-radius:50%;background:transparent}
+#cal button.marcado i{background:#1f3864}
+.legenda{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;font-size:12px;color:#5b657a;margin:10px 0 14px}
+.legenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:#f2b84b}
+.legenda span+span::before{border-radius:50%;background:#1f3864}
 #novo{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;border:0;background:#d99a2b;color:#fff;font-size:32px;box-shadow:0 6px 16px #0004}
 dialog{border:0;border-radius:18px;padding:18px;width:min(94vw,480px);max-height:90dvh;margin:auto}
 dialog::backdrop{background:#0008}
@@ -47,7 +56,7 @@ button:disabled{opacity:.5}
   <div class="topo"><img class="logo" src="logo.png" alt="IASD Jd. Maria Rosa" onerror="this.remove()"><h1>Escala Ancionato</h1><select id="ano" aria-label="Ano"></select></div>
   <nav id="meses"></nav>
 </header>
-<main><div id="status"></div><div id="lista"></div></main>
+<main><div id="status"></div><div id="cal"></div><div class="legenda"><span>Dia de culto (quarta, sábado e domingo)</span><span>Já tem escala</span></div><div id="lista"></div></main>
 <button id="novo" aria-label="Adicionar">+</button>
 
 <dialog id="dlg">
@@ -126,10 +135,23 @@ async function carregar(silencioso){
 
 // ---------- tela ----------
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function calendario(){
+  const cal=$("cal"); cal.textContent="";
+  SEM.forEach(n=>cal.append(el("div","sem",n.slice(0,3))));
+  for(let v=new Date(ano,mes-1,1).getDay();v>0;v--) cal.append(el("div"));
+  const ult=new Date(ano,mes,0).getDate();
+  for(let d=1;d<=ult;d++){
+    const ds=new Date(ano,mes-1,d).getDay(), marcado=itens.find(i=>i.semana==d);
+    const b=el("button",([0,3,6].includes(ds)?"culto":"")+(marcado?" marcado":""));
+    b.type="button"; b.append(el("span",null,d),el("i"));
+    b.onclick=()=>abrir(marcado,d); cal.append(b);
+  }
+}
 function desenhar(){
+  calendario();
   const lista=$("lista"); lista.textContent="";
   [...$("meses").children].forEach((b,i)=>b.classList.toggle("on",i+1===mes));
-  if(!itens.length){lista.append(el("div","vazio","Nada marcado em "+MESES[mes-1]+". Toque em + para adicionar."));return}
+  if(!itens.length){lista.append(el("div","vazio","Nada marcado em "+MESES[mes-1]+". Toque em um dia para adicionar."));return}
   [...itens].sort((a,b)=>a.semana-b.semana).forEach(i=>{
     const c=el("button","card"), d=el("div","data"), inf=el("div","info");
     d.append(el("span",null,"dia"),el("b",null,String(i.semana).padStart(2,"0")),el("span",null,i.dia));
@@ -139,15 +161,16 @@ function desenhar(){
   });
 }
 function diaDaSemana(){return SEM[new Date(ano,mes-1,+$("semana").value).getDay()]}
-function abrir(i){
+function abrir(i,d0){
   atual=i||null;
   $("titulo").textContent=(i?"Editar":"Novo")+" · "+MESES[mes-1];
   const s=$("semana"); s.textContent="";
   s.add(new Option("Escolha a data",""));
   const ult=new Date(ano,mes,0).getDate();
   for(let d=1;d<=ult;d++) s.add(new Option("Dia "+String(d).padStart(2,"0")+" – "+SEM[new Date(ano,mes-1,d).getDay()],d));
-  s.value=i?i.semana:"";
+  s.value=i?i.semana:(d0||"");
   ["dia","anciao","pregador","obs"].forEach(k=>$(k).value=i?i[k]:"");
+  if(!i&&d0) $("dia").value=diaDaSemana();
   $("excluir").hidden=!i; $("excluir").textContent="Excluir";
   $("dlg").showModal();
 }
