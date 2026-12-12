@@ -49,6 +49,23 @@ label{display:block;font-size:12px;font-weight:700;color:#5b657a;margin:10px 0 4
 .linha button{flex:1;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:700;background:#e4e8f0;color:#1b2233}
 .linha .ok{background:#1f3864;color:#fff}.linha .del{background:#fbe3e3;color:#a32020}
 button:disabled{opacity:.5}
+main{max-width:1000px;padding:10px}
+.abas{display:flex;gap:6px;background:#dde2ee;border-radius:12px;padding:4px;margin-bottom:10px}
+.abas button{flex:1;border:0;border-radius:9px;padding:9px;font:inherit;background:none;color:#1f3864}
+.abas button.on{background:#fff;font-weight:700}
+[hidden]{display:none!important}
+table{width:100%;border-collapse:collapse;background:#fff;table-layout:fixed;font-size:13px;color:#000;text-align:center}
+th,td{border:1px solid #000;padding:9px 3px;overflow-wrap:anywhere;vertical-align:middle}
+thead th{font-size:10px}
+th.titulo{font-size:15px;padding:12px 6px;cursor:pointer}
+th.titulo b{color:#d60000}
+th.titulo small{display:block;font-weight:400;font-size:11px;color:#5b657a;margin-top:3px}
+tbody tr{cursor:pointer}
+tbody td{font-weight:700}
+tr.sabado{background:#ffff00}
+.c1{width:17%}.c2{width:12%}.c3{width:25%}.c4{width:24%}.c5{width:22%}
+.longo{display:none}
+@media(min-width:700px){.longo{display:inline}.curto{display:none}table{font-size:15px}thead th{font-size:14px}.c1{width:11%}.c2{width:12%}.c3{width:18%}.c4{width:22%}.c5{width:37%}th.titulo{font-size:19px}}
 </style>
 </head>
 <body>
@@ -56,8 +73,12 @@ button:disabled{opacity:.5}
   <div class="topo"><img class="logo" src="logo.png" alt="IASD Jd. Maria Rosa" onerror="this.remove()"><h1>Escala Ancionato</h1><select id="ano" aria-label="Ano"></select></div>
   <nav id="meses"></nav>
 </header>
-<main><div id="status"></div><div id="cal"></div><div class="legenda"><span>Dia de culto (quarta, sábado e domingo)</span><span>Já tem escala</span></div><div id="lista"></div></main>
+<main><div id="status"></div>
+<div class="abas"><button type="button" id="aLista" class="on">Lista</button><button type="button" id="aCal">Calendário</button></div>
+<div id="vCal" hidden><div id="cal"></div><div class="legenda"><span>Dia de culto (quarta, sábado e domingo)</span><span>Já tem escala</span></div></div>
+<div id="lista"></div></main>
 <button id="novo" aria-label="Adicionar">+</button>
+<dialog id="rdlg"><form id="rform"><h2>Responsáveis do mês</h2><label for="resp">Nomes</label><input id="resp" maxlength="120" placeholder="Ex.: João e Pedro"><div class="linha"><button type="button" id="rsair">Cancelar</button><button class="ok" id="rok">Salvar</button></div></form></dialog>
 
 <dialog id="dlg">
   <form id="form">
@@ -66,7 +87,7 @@ button:disabled{opacity:.5}
     <label for="dia">Dia</label><input id="dia" maxlength="40">
     <label for="anciao">Ancião responsável</label><input id="anciao" maxlength="80">
     <label for="pregador">Pregador(a)</label><input id="pregador" maxlength="80">
-    <label for="obs">Observações / agenda</label><textarea id="obs" rows="3" maxlength="600"></textarea>
+    <label for="obs">Observação agenda APS</label><textarea id="obs" rows="3" maxlength="600"></textarea>
     <div class="linha">
       <button type="button" class="del" id="excluir">Excluir</button>
       <button type="button" id="cancelar">Cancelar</button>
@@ -151,14 +172,32 @@ function desenhar(){
   calendario();
   const lista=$("lista"); lista.textContent="";
   [...$("meses").children].forEach((b,i)=>b.classList.toggle("on",i+1===mes));
-  if(!itens.length){lista.append(el("div","vazio","Nada marcado em "+MESES[mes-1]+". Toque em um dia para adicionar."));return}
-  [...itens].sort((a,b)=>a.semana-b.semana).forEach(i=>{
-    const c=el("button","card"), d=el("div","data"), inf=el("div","info");
-    d.append(el("span",null,"dia"),el("b",null,String(i.semana).padStart(2,"0")),el("span",null,i.dia));
-    inf.append(el("small",null,"Ancião responsável"),el("div",null,i.anciao||"—"),el("small",null,"Pregador(a)"),el("div",null,i.pregador||"—"));
-    if(i.obs) inf.append(el("div","obs",i.obs));
-    c.append(d,inf); c.onclick=()=>abrir(i); lista.append(c);
+  const resp=itens.find(i=>i.semana==0), linhas=[];
+  const ult=new Date(ano,mes,0).getDate();
+  for(let d=1;d<=ult;d++){
+    const ds=new Date(ano,mes-1,d).getDay(), doDia=itens.filter(i=>i.semana==d);
+    if(doDia.length) doDia.forEach(i=>linhas.push({d,ds,i}));
+    else if([0,3,6].includes(ds)) linhas.push({d,ds});
+  }
+  const t=el("table"), cg=el("colgroup"), th=el("thead"), tb=el("tbody");
+  for(let n=1;n<=5;n++) cg.append(el("col","c"+n));
+  const r1=el("tr"), tit=el("th","titulo"); tit.colSpan=5;
+  tit.append(el("b",null,MESES[mes-1].toUpperCase()),el("span",null," - ESCALA ANCIONATO PARA PREGADORES"+(resp&&resp.obs?" - "+resp.obs.toUpperCase():"")),el("small",null,"Toque aqui para mudar os responsáveis do mês"));
+  tit.onclick=()=>{$("resp").value=resp?resp.obs:"";$("rdlg").showModal()};
+  r1.append(tit);
+  const r2=el("tr"); ["SEMANA","DIA","ANCIÃO RESPONSÁVEL","PREGADOR(A)"].forEach(x=>r2.append(el("th",null,x)));
+  const ob=el("th"); ob.append(el("span","longo","OBSERVAÇÃO AGENDA APS"),el("span","curto","OBS. APS")); r2.append(ob);
+  th.append(r1,r2);
+  linhas.forEach(({d,ds,i})=>{
+    const tr=el("tr",ds===6?"sabado":"");
+    const data=String(d).padStart(2,"0")+"/"+MESES[mes-1].slice(0,3).toLowerCase()+".";
+    const nome=(i&&i.dia||SEM[ds]).toUpperCase(), cd=el("td");
+    cd.append(el("span","longo",nome),el("span","curto",nome.slice(0,3)));
+    tr.append(el("td",null,data),cd);
+    [i?i.anciao.toUpperCase():"",i?i.pregador:"",i?i.obs:""].forEach(x=>tr.append(el("td",null,x)));
+    tr.onclick=()=>abrir(i,d); tb.append(tr);
   });
+  t.append(cg,th,tb); lista.append(t);
 }
 function diaDaSemana(){return SEM[new Date(ano,mes-1,+$("semana").value).getDay()]}
 function abrir(i,d0){
@@ -192,6 +231,20 @@ $("semana").onchange=()=>{if($("semana").value)$("dia").value=diaDaSemana()};
 $("excluir").onclick=()=>{
   if($("excluir").textContent==="Excluir"){$("excluir").textContent="Confirmar?";return}
   enviar("excluir",atual);
+};
+function aba(cal){$("vCal").hidden=!cal;$("lista").hidden=cal;$("aCal").classList.toggle("on",cal);$("aLista").classList.toggle("on",!cal)}
+$("aCal").onclick=()=>aba(true); $("aLista").onclick=()=>aba(false);
+$("rsair").onclick=()=>$("rdlg").close();
+$("rform").onsubmit=async e=>{
+  e.preventDefault();
+  const item={id:"resp-"+ano+"-"+mes,ano,mes,semana:0,dia:"",anciao:"",pregador:"",obs:$("resp").value.trim()};
+  $("rok").disabled=true;
+  try{
+    if(API_URL) await api({acao:"salvar",item});
+    else gravaLocal([...local().filter(x=>x.id!==item.id),item]);
+    $("rdlg").close(); carregar(true);
+  }catch(err){alert("Não foi possível salvar. Tente de novo.")}
+  finally{$("rok").disabled=false}
 };
 $("cancelar").onclick=()=>$("dlg").close();
 $("novo").onclick=()=>abrir();
