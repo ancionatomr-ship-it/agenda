@@ -85,7 +85,7 @@ tr.sabado{background:#ffff00}
     <h2 id="titulo"></h2>
     <label for="semana">Semana (data)</label><select id="semana" required></select>
     <label for="dia">Dia</label><input id="dia" maxlength="40">
-    <label for="anciao">Ancião responsável</label><input id="anciao" maxlength="80">
+    <label for="anciao">Ancião responsável</label><select id="anciao"><option value="">Escolha o ancião</option><option>CÉLIA</option><option>FÁBIO</option><option>GABRIEL</option><option>LUCAS</option><option>LUÍS</option><option>SANDRA</option></select>
     <label for="pregador">Pregador(a)</label><input id="pregador" maxlength="80">
     <label for="obs">Observação agenda APS</label><textarea id="obs" rows="3" maxlength="600"></textarea>
     <div class="linha">
@@ -208,6 +208,8 @@ function abrir(i,d0){
   const ult=new Date(ano,mes,0).getDate();
   for(let d=1;d<=ult;d++) s.add(new Option("Dia "+String(d).padStart(2,"0")+" – "+SEM[new Date(ano,mes-1,d).getDay()],d));
   s.value=i?i.semana:(d0||"");
+  const sa=$("anciao"); sa.querySelectorAll("[data-extra]").forEach(o=>o.remove());
+  if(i&&i.anciao&&![...sa.options].some(o=>o.value===i.anciao)){const o=new Option(i.anciao,i.anciao);o.dataset.extra=1;sa.add(o)}
   ["dia","anciao","pregador","obs"].forEach(k=>$(k).value=i?i[k]:"");
   if(!i&&d0) $("dia").value=diaDaSemana();
   $("excluir").hidden=!i; $("excluir").textContent="Excluir";
