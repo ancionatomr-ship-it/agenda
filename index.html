@@ -63,6 +63,14 @@ button:disabled{opacity:.5}
   </form>
 </dialog>
 
+<dialog id="sdlg">
+  <form id="sform">
+    <h2>Senha do grupo</h2>
+    <label for="senha">Digite a senha</label><input id="senha" type="password" required autocomplete="current-password">
+    <div class="linha"><button type="button" id="sair">Cancelar</button><button class="ok">Entrar</button></div>
+  </form>
+</dialog>
+
 <script src="config.js"></script>
 <script>
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
@@ -82,11 +90,24 @@ async function api(corpo){
     : await fetch(API_URL+"?"+new URLSearchParams({ano,mes,codigo}));
   const j=await r.json();
   if(j.erro==="codigo"){
-    const c=prompt("Digite o código do grupo:");
+    const c=await pedirSenha();
     if(c){codigo=c.trim();try{localStorage.setItem("codigo",codigo)}catch(e){}return api(corpo)}
   }
   if(!j.ok) throw new Error(j.erro||"falha");
+  if(j.erro) throw new Error(j.erro);
   return j;
+}
+let esperaSenha=null;
+function pedirSenha(){
+  if(esperaSenha) return esperaSenha;
+  return esperaSenha=new Promise(ok=>{
+    const d=$("sdlg"); let v="";
+    $("senha").value="";
+    $("sform").onsubmit=e=>{e.preventDefault();v=$("senha").value;d.close()};
+    $("sair").onclick=()=>d.close();
+    d.onclose=()=>{esperaSenha=null;ok(v)};
+    d.showModal();
+  });
 }
 async function carregar(silencioso){
   const n=++pedido;
@@ -96,7 +117,7 @@ async function carregar(silencioso){
     if(n!==pedido) return;
     itens=r; desenhar();
     $("status").textContent = API_URL?"Atualizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"Modo de teste: salvo só neste aparelho";
-  }catch(e){ if(n===pedido)$("status").textContent="Sem conexão. Tente novamente." }
+  }catch(e){ if(n===pedido)$("status").textContent=e.message==="codigo"?"Toque no mês para digitar a senha.":"Sem conexão. Tente novamente." }
 }
 
 // ---------- tela ----------
@@ -150,7 +171,7 @@ $("novo").onclick=()=>abrir();
 MESES.forEach((m,i)=>{const b=el("button",null,m);b.onclick=()=>{mes=i+1;carregar()};$("meses").append(b)});
 for(let a=2027;a<=2030;a++) $("ano").add(new Option(a,a));
 $("ano").value=ano; $("ano").onchange=()=>{ano=+$("ano").value;carregar()};
-const atualiza=()=>{if(!document.hidden&&!$("dlg").open)carregar(true)};
+const atualiza=()=>{if(!document.hidden&&!$("dlg").open&&!esperaSenha)carregar(true)};
 setInterval(atualiza,30000); document.addEventListener("visibilitychange",atualiza);
 carregar();
 $("meses").children[mes-1].scrollIntoView({inline:"center",block:"nearest"});
