@@ -69,7 +69,7 @@ tr.sabado{background:#ffff00}
 #modulos{max-width:720px;margin:10px auto 0;display:flex;gap:8px}
 #modulos button{flex:1;border:0;border-radius:20px;padding:9px;background:#ffffff22;color:#fff;font:inherit;font-weight:700}
 #modulos button.on{background:#d99a2b}
-.m1{width:55%}.m2{width:45%}
+.m1{width:40%}.m2{width:32%}.m3{width:28%}#vMin .vazio button{display:block;margin:12px auto 0;border:0;border-radius:20px;padding:10px 18px;background:#d99a2b;color:#fff;font:inherit;font-weight:700}
 #vMin .vazio{background:#fff;border-radius:12px;margin-top:10px}
 </style>
 </head>
@@ -113,7 +113,8 @@ tr.sabado{background:#ffff00}
 
 <dialog id="mdlg"><form id="mform"><h2 id="mtitulo" tabindex="-1" autofocus style="outline:none"></h2>
 <label for="mnome">Ministério</label><input id="mnome" maxlength="80" required>
-<label for="mcons">Ancião conselheiro</label><select id="mcons"></select>
+<label for="mdir">Diretor(a)</label><input id="mdir" maxlength="80">
+<label for="mcons">Ancião (deixe em branco se ainda não definido)</label><select id="mcons"></select>
 <div class="linha"><button type="button" class="del" id="mexcluir">Excluir</button><button type="button" id="mcancelar">Cancelar</button><button class="ok" id="msalvar">Salvar</button></div></form></dialog>
 
 <script src="config.js"></script>
@@ -285,18 +286,18 @@ async function carregarMin(sil){
 function desenharMin(){
   const box=$("vMin"); box.textContent="";
   const t=el("table"), cg=el("colgroup"), th=el("thead"), tb=el("tbody");
-  cg.append(el("col","m1"),el("col","m2"));
-  const r1=el("tr"), tit=el("th","titulo"); tit.colSpan=2; tit.style.cursor="default";
-  tit.append(el("b",null,"CONSELHEIROS"),el("span",null," - ANCIÃO CONSELHEIRO DE CADA MINISTÉRIO"));
+  cg.append(el("col","m1"),el("col","m2"),el("col","m3"));
+  const r1=el("tr"), tit=el("th","titulo"); tit.colSpan=3; tit.style.cursor="default";
+  tit.append(el("b",null,"MINISTÉRIOS"),el("span",null," - DIRETOR(A) E ANCIÃO"));
   r1.append(tit);
-  const r2=el("tr"); ["MINISTÉRIO","ANCIÃO CONSELHEIRO"].forEach(x=>r2.append(el("th",null,x)));
+  const r2=el("tr"); ["MINISTÉRIO","DIRETOR(A)","ANCIÃO"].forEach(x=>r2.append(el("th",null,x)));
   th.append(r1,r2);
   [...min].sort((a,b)=>a.pregador.localeCompare(b.pregador,"pt")).forEach(i=>{
-    const tr=el("tr"); tr.append(el("td",null,i.pregador.toUpperCase()),el("td",null,(i.anciao||"—").toUpperCase()));
+    const tr=el("tr"); tr.append(el("td",null,i.pregador.toUpperCase()),el("td",null,(i.obs||"—").toUpperCase()),el("td",null,(i.anciao||"—").toUpperCase()));
     tr.onclick=()=>abrirMin(i); tb.append(tr);
   });
   t.append(cg,th,tb); box.append(t);
-  if(!min.length) box.append(el("div","vazio","Nenhum ministério ainda. Toque em + para adicionar."));
+  if(!min.length){const v=el("div","vazio","Nenhum ministério ainda. Toque em + para adicionar."),b=el("button",null,"Carregar lista de ministérios"); b.type="button"; b.onclick=carregarLista; v.append(b); box.append(v)}
 }
 function abrirMin(i){
   minAtual=i||null;
@@ -305,8 +306,20 @@ function abrirMin(i){
   const nomes=[...$("anciao").options].filter(o=>o.value&&!o.dataset.extra).map(o=>o.value);
   if(i&&i.anciao&&!nomes.includes(i.anciao)) nomes.push(i.anciao);
   nomes.forEach(n=>s.add(new Option(n,n)));
-  s.value=i?i.anciao:""; $("mnome").value=i?i.pregador:"";
+  s.value=i?i.anciao:""; $("mnome").value=i?i.pregador:""; $("mdir").value=i?(i.obs||""):"";
   $("mexcluir").hidden=!i; $("mexcluir").textContent="Excluir"; $("mdlg").showModal();
+}
+const LISTA_MIN=[["SECRETARIA","Elindamares"],["TESOURARIA","Paulinho"],["ESCOLA SABATINA","Liandra"],["MINISTÉRIO PESSOAL","Pedrinha"],["MORDOMIA CRISTÃ","Luis Moimas"],["AVENTUREIROS","Fábio"],["DESBRAVADORES","Renata"],["DIACONATO","Manoel / Creusa"],["RECEPÇÃO","Maria Lúcia"],["MINISTÉRIO DA CRIANÇA","Gabriela"],["MÚSICA","Elisângela"],["IDOSO","Rose"],["J.A.","Luana"],["MINISTÉRIO DO ADOLESCENTE","Beatriz"],["ASA","Neide"],["COMUNICAÇÃO","Ricardo"],["SAÚDE","Wanderleia"],["FAMÍLIA","Patrícia e Leandro"],["MULHER","Benedita"],["MINISTÉRIO DAS POSSIBILIDADES","Manuele"],["PATRIMÔNIO","Manoel"],["SOM E VÍDEO","Artur"]];
+async function carregarLista(ev){
+  const b=ev.target; b.disabled=true; b.textContent="Carregando…";
+  try{
+    for(let k=0;k<LISTA_MIN.length;k++){
+      const item={id:"min-ini-"+String(k+1).padStart(2,"0"),ano:0,mes:0,semana:-1,dia:"",anciao:"",pregador:LISTA_MIN[k][0],obs:LISTA_MIN[k][1]};
+      if(API_URL) await api({acao:"salvar",item});
+      else{const v=local().filter(x=>x.id!==item.id); v.push(item); gravaLocal(v)}
+    }
+    carregarMin(true);
+  }catch(e){b.disabled=false;b.textContent="Carregar lista de ministérios";alert("Não foi possível carregar. Verifique a internet e tente de novo.")}
 }
 async function enviarMin(acao,item){
   const bt=[$("msalvar"),$("mexcluir")]; bt.forEach(b=>b.disabled=true);
@@ -319,7 +332,7 @@ async function enviarMin(acao,item){
 }
 $("mform").onsubmit=e=>{
   e.preventDefault(); const nome=$("mnome").value.trim(); if(!nome) return;
-  enviarMin("salvar",{id:minAtual?minAtual.id:"min-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),ano:0,mes:0,semana:-1,dia:"",anciao:$("mcons").value,pregador:nome,obs:""});
+  enviarMin("salvar",{id:minAtual?minAtual.id:"min-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),ano:0,mes:0,semana:-1,dia:"",anciao:$("mcons").value,pregador:nome,obs:$("mdir").value.trim()});
 };
 $("mexcluir").onclick=()=>{
   if($("mexcluir").textContent==="Excluir"){$("mexcluir").textContent="Confirmar?";return}
