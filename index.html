@@ -66,17 +66,23 @@ tr.sabado{background:#ffff00}
 .c1{width:17%}.c2{width:12%}.c3{width:25%}.c4{width:24%}.c5{width:22%}
 .longo{display:none}
 @media(min-width:700px){.longo{display:inline}.curto{display:none}table{font-size:15px}thead th{font-size:14px}.c1{width:11%}.c2{width:12%}.c3{width:18%}.c4{width:22%}.c5{width:37%}th.titulo{font-size:19px}}
+#modulos{max-width:720px;margin:10px auto 0;display:flex;gap:8px}
+#modulos button{flex:1;border:0;border-radius:20px;padding:9px;background:#ffffff22;color:#fff;font:inherit;font-weight:700}
+#modulos button.on{background:#d99a2b}
+.m1{width:55%}.m2{width:45%}
+#vMin .vazio{background:#fff;border-radius:12px;margin-top:10px}
 </style>
 </head>
 <body>
 <header>
   <div class="topo"><img class="logo" src="logo.png" alt="IASD Jd. Maria Rosa" onerror="this.remove()"><h1>Escala Ancionato</h1><select id="ano" aria-label="Ano"></select></div>
+  <div id="modulos"><button type="button" id="mEsc" class="on">Escala</button><button type="button" id="mCons">Conselheiros</button></div>
   <nav id="meses"></nav>
 </header>
 <main><div id="status"></div>
 <div class="abas"><button type="button" id="aLista" class="on">Lista</button><button type="button" id="aCal">Calendário</button></div>
 <div id="vCal" hidden><div id="cal"></div><div class="legenda"><span>Dia de culto (quarta, sábado e domingo)</span><span>Já tem escala</span></div></div>
-<div id="lista"></div></main>
+<div id="lista"></div><div id="vMin" hidden></div></main>
 <button id="novo" aria-label="Adicionar">+</button>
 <dialog id="rdlg"><form id="rform"><h2>Responsáveis do mês</h2><label for="resp">Nomes</label><input id="resp" maxlength="120" placeholder="Ex.: João e Pedro"><div class="linha"><button type="button" id="rsair">Cancelar</button><button class="ok" id="rok">Salvar</button></div></form></dialog>
 
@@ -105,6 +111,11 @@ tr.sabado{background:#ffff00}
   </form>
 </dialog>
 
+<dialog id="mdlg"><form id="mform"><h2 id="mtitulo" tabindex="-1" autofocus style="outline:none"></h2>
+<label for="mnome">Ministério</label><input id="mnome" maxlength="80" required>
+<label for="mcons">Ancião conselheiro</label><select id="mcons"></select>
+<div class="linha"><button type="button" class="del" id="mexcluir">Excluir</button><button type="button" id="mcancelar">Cancelar</button><button class="ok" id="msalvar">Salvar</button></div></form></dialog>
+
 <script src="config.js"></script>
 <script>
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
@@ -118,14 +129,14 @@ let codigo=""; try{codigo=localStorage.getItem("codigo")||""}catch(e){}
 // ---------- dados ----------
 function local(){try{return JSON.parse(localStorage.getItem("agenda")||"[]")}catch(e){return window._mem||[]}}
 function gravaLocal(v){window._mem=v;try{localStorage.setItem("agenda",JSON.stringify(v))}catch(e){}}
-async function api(corpo){
+async function api(corpo,ref){
   const r = corpo
     ? await fetch(API_URL,{method:"POST",body:JSON.stringify({...corpo,codigo})})
-    : await fetch(API_URL+"?"+new URLSearchParams({ano,mes,codigo}));
+    : await fetch(API_URL+"?"+new URLSearchParams({ano:ref?ref.ano:ano,mes:ref?ref.mes:mes,codigo}));
   const j=await r.json();
   if(j.erro==="codigo"){
     const c=await pedirSenha();
-    if(c){codigo=c.trim();try{localStorage.setItem("codigo",codigo)}catch(e){}return api(corpo)}
+    if(c){codigo=c.trim();try{localStorage.setItem("codigo",codigo)}catch(e){}return api(corpo,ref)}
   }
   if(!j.ok) throw new Error(j.erro||"falha");
   if(j.erro) throw new Error(j.erro);
@@ -249,10 +260,74 @@ $("rform").onsubmit=async e=>{
   finally{$("rok").disabled=false}
 };
 $("cancelar").onclick=()=>$("dlg").close();
-$("novo").onclick=()=>abrir();
+$("novo").onclick=()=>modulo==="cons"?abrirMin():abrir();
 MESES.forEach((m,i)=>{const b=el("button",null,m);b.onclick=()=>{mes=i+1;carregar()};$("meses").append(b)});
 for(let a=2027;a<=2030;a++) $("ano").add(new Option(a,a));
 $("ano").value=ano; $("ano").onchange=()=>{ano=+$("ano").value;carregar()};
+let modulo="escala", min=[], minAtual=null;
+function modo(m){
+  modulo=m; const c=m==="cons";
+  $("mEsc").classList.toggle("on",!c); $("mCons").classList.toggle("on",c);
+  $("meses").hidden=c; $("ano").hidden=c; $("status").hidden=c; document.querySelector(".abas").hidden=c; $("vMin").hidden=!c;
+  if(c){$("vCal").hidden=true;$("lista").hidden=true;carregarMin()}
+  else aba($("aCal").classList.contains("on"));
+}
+async function carregarMin(sil){
+  const box=$("vMin");
+  if(!sil){box.textContent="";box.append(el("div","vazio","Carregando…"))}
+  try{
+    min=API_URL?(await api(null,{ano:0,mes:0})).itens:local().filter(i=>i.ano==0&&i.mes==0);
+    if(modulo==="cons") desenharMin();
+  }catch(e){
+    if(!sil){box.textContent="";box.append(el("div","vazio",e.message==="codigo"?"Toque em Escala e depois em Conselheiros para digitar a senha.":"Sem conexão. Tente novamente."))}
+  }
+}
+function desenharMin(){
+  const box=$("vMin"); box.textContent="";
+  const t=el("table"), cg=el("colgroup"), th=el("thead"), tb=el("tbody");
+  cg.append(el("col","m1"),el("col","m2"));
+  const r1=el("tr"), tit=el("th","titulo"); tit.colSpan=2; tit.style.cursor="default";
+  tit.append(el("b",null,"CONSELHEIROS"),el("span",null," - ANCIÃO CONSELHEIRO DE CADA MINISTÉRIO"));
+  r1.append(tit);
+  const r2=el("tr"); ["MINISTÉRIO","ANCIÃO CONSELHEIRO"].forEach(x=>r2.append(el("th",null,x)));
+  th.append(r1,r2);
+  [...min].sort((a,b)=>a.pregador.localeCompare(b.pregador,"pt")).forEach(i=>{
+    const tr=el("tr"); tr.append(el("td",null,i.pregador.toUpperCase()),el("td",null,(i.anciao||"—").toUpperCase()));
+    tr.onclick=()=>abrirMin(i); tb.append(tr);
+  });
+  t.append(cg,th,tb); box.append(t);
+  if(!min.length) box.append(el("div","vazio","Nenhum ministério ainda. Toque em + para adicionar."));
+}
+function abrirMin(i){
+  minAtual=i||null;
+  $("mtitulo").textContent=i?"Editar ministério":"Novo ministério";
+  const s=$("mcons"); s.textContent=""; s.add(new Option("Escolha o ancião",""));
+  const nomes=[...$("anciao").options].filter(o=>o.value&&!o.dataset.extra).map(o=>o.value);
+  if(i&&i.anciao&&!nomes.includes(i.anciao)) nomes.push(i.anciao);
+  nomes.forEach(n=>s.add(new Option(n,n)));
+  s.value=i?i.anciao:""; $("mnome").value=i?i.pregador:"";
+  $("mexcluir").hidden=!i; $("mexcluir").textContent="Excluir"; $("mdlg").showModal();
+}
+async function enviarMin(acao,item){
+  const bt=[$("msalvar"),$("mexcluir")]; bt.forEach(b=>b.disabled=true);
+  try{
+    if(API_URL) await api({acao,item});
+    else{const v=local().filter(x=>x.id!==item.id); if(acao==="salvar")v.push(item); gravaLocal(v)}
+    $("mdlg").close(); carregarMin(true);
+  }catch(e){alert("Não foi possível salvar. Verifique a internet e tente de novo.")}
+  finally{bt.forEach(b=>b.disabled=false)}
+}
+$("mform").onsubmit=e=>{
+  e.preventDefault(); const nome=$("mnome").value.trim(); if(!nome) return;
+  enviarMin("salvar",{id:minAtual?minAtual.id:"min-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),ano:0,mes:0,semana:-1,dia:"",anciao:$("mcons").value,pregador:nome,obs:""});
+};
+$("mexcluir").onclick=()=>{
+  if($("mexcluir").textContent==="Excluir"){$("mexcluir").textContent="Confirmar?";return}
+  enviarMin("excluir",minAtual);
+};
+$("mcancelar").onclick=()=>$("mdlg").close();
+$("mEsc").onclick=()=>modo("escala"); $("mCons").onclick=()=>modo("cons");
+setInterval(()=>{if(modulo==="cons"&&!document.hidden&&!$("mdlg").open&&!esperaSenha)carregarMin(true)},30000);
 const atualiza=()=>{if(!document.hidden&&!$("dlg").open&&!esperaSenha)carregar(true)};
 setInterval(atualiza,30000); document.addEventListener("visibilitychange",atualiza);
 carregar();
