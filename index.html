@@ -606,7 +606,7 @@ $('gerar').onclick=async()=>{
     else if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[new File([blob],nome,{type:'application/pdf'})]}))
       await navigator.share({files:[new File([blob],nome,{type:'application/pdf'})]});
     else{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=nome;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
-    $('msg').textContent='PDF gerado: '+nome;
+    const cc=DIAS[dia];$(cc.form).reset();$(cc.p+'data').value=proximo(cc.dow);atualizar(dia);salvar(dia);$('msg').textContent='PDF gerado: '+nome+'. Campos limpos.';
   }catch(e){$('msg').textContent='O PDF não foi salvo. Toque em Gerar PDF para tentar de novo.'}
 };
 
