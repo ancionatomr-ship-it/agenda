@@ -71,18 +71,119 @@ tr.sabado{background:#ffff00}
 #modulos button.on{background:#d99a2b}
 .m1{width:40%}.m2{width:32%}.m3{width:28%}#vMin .vazio button{display:block;margin:12px auto 0;border:0;border-radius:20px;padding:10px 18px;background:#d99a2b;color:#fff;font:inherit;font-weight:700}
 #vMin .vazio{background:#fff;border-radius:12px;margin-top:10px}
+
+#vCron{max-width:520px;margin:0 auto;padding-bottom:100px;--navy:#14233f;--gold:#b8954a;--line:#e2ddd0;--mut:#6b7285;--ink:#16213a;color:var(--ink)}
+#vCron .tabs{display:flex;gap:8px}
+#vCron .tabs button{flex:1;padding:11px 4px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--mut);font:600 14px system-ui}
+#vCron .tabs button[aria-current]{background:var(--navy);color:#fff;border-color:var(--navy)}
+#vCron section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 16px 16px;margin-top:14px}
+#vCron h2{font:600 17px Georgia,serif;margin:14px 0 2px;color:var(--navy);border-left:4px solid var(--gold);padding-left:9px}
+#vCron label{display:block;margin-top:12px;font-size:13px;font-weight:600;color:var(--mut);text-transform:none}
+#vCron input[type=text],#vCron input[type=date],#vCron select{width:100%;margin-top:5px;padding:12px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:#fdfcf9;color:var(--ink);min-height:48px;font-family:inherit}
+#vCron .check{display:flex;gap:10px;align-items:center;font-weight:500}
+#vCron .check input{width:20px;height:20px;accent-color:var(--navy)}
+#vCron .aviso{color:#a2461c;font-size:13px;margin:6px 0 0}
+#vCron footer{position:fixed;left:0;right:0;bottom:0;background:rgba(244,241,234,.96);border-top:1px solid var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}
+#vCron .acoes{max-width:520px;margin:0 auto;display:flex;gap:8px}
+#vCron .acoes button{flex:1;padding:15px;border-radius:12px;border:0;font:700 16px system-ui;background:var(--navy);color:#fff}
+#vCron .acoes #c_limpar{flex:0 0 auto;background:transparent;border:1px solid var(--line);color:var(--mut);font-weight:600}
+#vCron #c_msg{max-width:520px;margin:0 auto 6px;font-size:13px;text-align:center;color:var(--mut)}
 </style>
 </head>
 <body>
 <header>
   <div class="topo"><img class="logo" src="logo.png" alt="IASD Jd. Maria Rosa" onerror="this.remove()"><h1>Escala Ancionato</h1><select id="ano" aria-label="Ano"></select></div>
-  <div id="modulos"><button type="button" id="mEsc" class="on">Escala</button><button type="button" id="mCons">Conselheiros</button></div>
+  <div id="modulos"><button type="button" id="mEsc" class="on">Escala</button><button type="button" id="mCron">Cronograma</button><button type="button" id="mCons">Conselheiros</button></div>
   <nav id="meses"></nav>
 </header>
 <main><div id="status"></div>
 <div class="abas"><button type="button" id="aLista" class="on">Lista</button><button type="button" id="aCal">Calendário</button></div>
 <div id="vCal" hidden><div id="cal"></div><div class="legenda"><span>Dia de culto (quarta, sábado e domingo)</span><span>Já tem escala</span></div></div>
-<div id="lista"></div><div id="vMin" hidden></div></main>
+<div id="lista"></div><div id="vMin" hidden></div>
+<div id="vCron" hidden>
+<div class="tabs" style="margin-top:2px">
+<button type="button" id="c_abaQuarta">Quarta</button>
+<button type="button" id="c_abaSabado">Sábado</button>
+<button type="button" id="c_abaDomingo">Domingo</button>
+</div>
+<form id="c_f" autocomplete="off">
+<section><h2>Data</h2><label>Data do culto<input type="date" id="c_data"></label><p id="c_aviso"></p></section>
+<section><h2>Hinos e louvores</h2>
+<label>Hino inicial (09:00)<input type="text" id="c_hinoIni" placeholder="Digite o número ou o nome"></label>
+<label>Louvor 1<input type="text" id="c_l1" placeholder="Digite o número ou o nome"></label>
+<label>Louvor 2<input type="text" id="c_l2" placeholder="Digite o número ou o nome"></label>
+<label>Louvor 3<input type="text" id="c_l3" placeholder="Digite o número ou o nome"></label>
+<label>Hino de despedida (11:40)<input type="text" id="c_hinoFim" placeholder="Digite o número ou o nome"></label>
+</section>
+<section><h2>Participantes</h2>
+<label>Mensagem musical<input type="text" id="c_m1" placeholder="Nome"></label>
+<label class="check"><input type="checkbox" id="c_mesma" checked>A mesma pessoa nos 3 momentos</label>
+<div id="c_outras" hidden>
+<label>Mensagem musical (10:40)<input type="text" id="c_m2" placeholder="Nome"></label>
+<label>Mensagem musical (11:30)<input type="text" id="c_m3" placeholder="Nome"></label>
+</div>
+<label>Motivação pastoral / Anúncios<input type="text" id="c_anuncios" placeholder="Nome"></label>
+<label>Tema dos anúncios (opcional)<input type="text" id="c_tema" placeholder="Ex.: 10 dias de oração"></label>
+<label>Oração intercessora<input type="text" id="c_intercessora" placeholder="Nome"></label>
+<label>Mensagem bíblica<input type="text" id="c_sermao" placeholder="Nome"></label>
+<label>Oração final<input type="text" id="c_oracaoFim" placeholder="Nome"></label>
+</section>
+<section><h2>Equipe do dia</h2>
+<label>Ancião do dia<input type="text" id="c_anciao" placeholder="Nome"></label>
+<label>Equipe de regência<input type="text" id="c_regencia" placeholder="Nomes separados por -"></label>
+<label>Sonoplasta<input type="text" id="c_sonoplasta" placeholder="Nome"></label>
+</section>
+</form>
+<form id="c_fq" autocomplete="off" hidden>
+<section><h2>Data</h2><label>Data do culto<input type="date" id="c_q_data"></label><p class="aviso" id="c_q_aviso"></p></section>
+<section><h2>Hinos e louvores</h2>
+<label>Louvor 1 (20:00)<input type="text" id="c_q_l1" placeholder="Digite o número ou o nome"></label>
+<label>Louvor 2 (20:00)<input type="text" id="c_q_l2" placeholder="Digite o número ou o nome"></label>
+<label>Louvor 3 (20:00)<input type="text" id="c_q_l3" placeholder="Digite o número ou o nome"></label>
+<label>Hino inicial (20:20)<select id="c_q_tipo_hinoIni"><option value="hino">Hino</option><option value="musical">Mensagem musical</option></select></label>
+<input type="text" id="c_q_hinoIni" placeholder="Digite o número ou o nome do hino" aria-label="Hino inicial">
+<input type="text" id="c_q_msg_hinoIni" placeholder="Quem vai apresentar a mensagem musical" aria-label="Quem apresenta, 20:20" hidden>
+<label>Hino final (20:50)<select id="c_q_tipo_hinoFinal"><option value="hino">Hino</option><option value="musical">Mensagem musical</option></select></label>
+<input type="text" id="c_q_hinoFinal" placeholder="Digite o número ou o nome do hino" aria-label="Hino final">
+<input type="text" id="c_q_msg_hinoFinal" placeholder="Quem vai apresentar a mensagem musical" aria-label="Quem apresenta, 20:50" hidden>
+<label>Hino de despedida (20:55)<input type="text" id="c_q_hinoFim" placeholder="Digite o número ou o nome"></label>
+</section>
+<section><h2>Participantes</h2>
+<label>Mensagem bíblica<input type="text" id="c_q_sermao" placeholder="Nome"></label>
+<label>Oração final<input type="text" id="c_q_oracao" placeholder="Em branco = quem prega"></label>
+</section>
+<section><h2>Equipe do dia</h2>
+<label>Ancião do dia<input type="text" id="c_q_anciao" placeholder="Nome"></label>
+<label>Equipe de regência<input type="text" id="c_q_regencia" placeholder="Nome"></label>
+<label>Sonoplasta<input type="text" id="c_q_sonoplasta" placeholder="Nome"></label>
+</section>
+</form>
+<form id="c_fd" autocomplete="off" hidden>
+<section><h2>Data</h2><label>Data do culto<input type="date" id="c_d_data"></label><p class="aviso" id="c_d_aviso"></p></section>
+<section><h2>Hinos e louvores</h2>
+<label>Louvor 1 (18:47)<input type="text" id="c_d_l1" placeholder="Digite o número ou o nome"></label>
+<label>Louvor 2 (18:47)<input type="text" id="c_d_l2" placeholder="Digite o número ou o nome"></label>
+<label>Louvor 3 (18:47)<input type="text" id="c_d_l3" placeholder="Digite o número ou o nome"></label>
+<label>Hino inicial (19:10)<select id="c_d_tipo_hinoIni"><option value="hino">Hino</option><option value="musical">Mensagem musical</option></select></label>
+<input type="text" id="c_d_hinoIni" placeholder="Digite o número ou o nome do hino" aria-label="Hino inicial">
+<input type="text" id="c_d_msg_hinoIni" placeholder="Quem vai apresentar a mensagem musical" aria-label="Quem apresenta, 19:10" hidden>
+<label>Hino final (19:50)<select id="c_d_tipo_hinoFinal"><option value="hino">Hino</option><option value="musical">Mensagem musical</option></select></label>
+<input type="text" id="c_d_hinoFinal" placeholder="Digite o número ou o nome do hino" aria-label="Hino final">
+<input type="text" id="c_d_msg_hinoFinal" placeholder="Quem vai apresentar a mensagem musical" aria-label="Quem apresenta, 19:50" hidden>
+<label>Hino de despedida (19:55)<input type="text" id="c_d_hinoFim" placeholder="Digite o número ou o nome"></label>
+</section>
+<section><h2>Participantes</h2>
+<label>Mensagem bíblica<input type="text" id="c_d_sermao" placeholder="Nome"></label>
+<label>Oração final<input type="text" id="c_d_oracao" placeholder="Em branco = quem prega"></label>
+</section>
+<section><h2>Equipe do dia (opcional)</h2>
+<label>Ancião do dia<input type="text" id="c_d_anciao" placeholder="Nome"></label>
+<label>Equipe de regência<input type="text" id="c_d_regencia" placeholder="Nome"></label>
+<label>Sonoplasta<input type="text" id="c_d_sonoplasta" placeholder="Nome"></label>
+</section>
+</form>
+<footer><div id="c_msg" role="status"></div><div class="acoes"><button type="button" id="c_limpar">Limpar</button><button type="button" id="c_gerar">Gerar PDF</button></div></footer>
+</div></main>
 <button id="novo" aria-label="Adicionar">+</button>
 <dialog id="rdlg"><form id="rform"><h2>Responsáveis do mês</h2><label for="resp">Nomes</label><input id="resp" maxlength="120" placeholder="Ex.: João e Pedro"><div class="linha"><button type="button" id="rsair">Cancelar</button><button class="ok" id="rok">Salvar</button></div></form></dialog>
 
@@ -117,6 +218,7 @@ tr.sabado{background:#ffff00}
 <label for="mcons">Ancião (deixe em branco se ainda não definido)</label><select id="mcons"></select>
 <div class="linha"><button type="button" class="del" id="mexcluir">Excluir</button><button type="button" id="mcancelar">Cancelar</button><button class="ok" id="msalvar">Salvar</button></div></form></dialog>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="config.js"></script>
 <script>
 const MESES=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
@@ -267,11 +369,11 @@ for(let a=2027;a<=2030;a++) $("ano").add(new Option(a,a));
 $("ano").value=ano; $("ano").onchange=()=>{ano=+$("ano").value;carregar()};
 let modulo="escala", min=[], minAtual=null;
 function modo(m){
-  modulo=m; const c=m==="cons";
-  $("mEsc").classList.toggle("on",!c); $("mCons").classList.toggle("on",c);
-  $("meses").hidden=c; $("ano").hidden=c; $("status").hidden=c; document.querySelector(".abas").hidden=c; $("vMin").hidden=!c;
-  if(c){$("vCal").hidden=true;$("lista").hidden=true;carregarMin()}
-  else aba($("aCal").classList.contains("on"));
+  modulo=m; const c=m==="cons", k=m==="cron", e=m==="escala";
+  $("mEsc").classList.toggle("on",e); $("mCron").classList.toggle("on",k); $("mCons").classList.toggle("on",c);
+  $("meses").hidden=!e; $("ano").hidden=!e; $("status").hidden=!e; document.querySelector(".abas").hidden=!e; $("vMin").hidden=!c; $("vCron").hidden=!k; $("novo").hidden=k;
+  if(e) aba($("aCal").classList.contains("on"));
+  else {$("vCal").hidden=true;$("lista").hidden=true;if(c)carregarMin()}
 }
 async function carregarMin(sil){
   const box=$("vMin");
@@ -339,11 +441,176 @@ $("mexcluir").onclick=()=>{
   enviarMin("excluir",minAtual);
 };
 $("mcancelar").onclick=()=>$("mdlg").close();
-$("mEsc").onclick=()=>modo("escala"); $("mCons").onclick=()=>modo("cons");
+$("mEsc").onclick=()=>modo("escala"); $("mCron").onclick=()=>modo("cron"); $("mCons").onclick=()=>modo("cons");
 setInterval(()=>{if(modulo==="cons"&&!document.hidden&&!$("mdlg").open&&!esperaSenha)carregarMin(true)},30000);
-const atualiza=()=>{if(!document.hidden&&!$("dlg").open&&!esperaSenha)carregar(true)};
+const atualiza=()=>{if(modulo==="escala"&&!document.hidden&&!$("dlg").open&&!esperaSenha)carregar(true)};
 setInterval(atualiza,30000); document.addEventListener("visibilitychange",atualiza);
 carregar();
+(function(){
+
+// Novo Hinário Adventista (número: nome)
+const HINOS={"1":"Santo, Santo, Santo!","2":"Ó Adorai o Senhor","3":"O Deus Eterno Reina","4":"Louvor Ao Trino Deus","5":"Jubilosos Te Adoramos","6":"Nós Te Adoramos","7":"Sejas Louvado","8":"Ó Deus De Amor","9":"Santo, Santo, Pai Bondoso","10":"O Senhor Está Aqui!","11":"Maior Que Tudo","12":"Vinde, Povo do Senhor","13":"Louvamos-Te, Ó Deus","14":"Louvemos o Rei","15":"Tu És Fiel, Senhor","16":"Sublime Amor","17":"Deus É Nosso Pai Amado","18":"Deus É Nosso Pai Celeste","19":"A Deus Demos Glória","20":"Grande É O Senhor","21":"Eu Te Amo, Ó Deus","22":"A Ti Toda Glória","23":"Louvai A Cristo","24":"Rei Dos Reis","25":"Jesus Sempre Te Amo","26":"Saudai O Nome De Jesus","27":"Com Glória Coroai","28":"Lindo És, Meu Mestre","29":"O Amor De Jesus","30":"Sempre Vencendo","31":"Jesus, Tu És A Minha Vida","32":"Brilha Jesus","33":"A Esperança É Jesus","34":"Precioso Nome","35":"Ele É Exaltado","36":"Por Seu Imenso Amor","37":"Cristo","38":"A Ti Rendemos Glória","39":"Glórias ao Rei de Amor","40":"Concede-nos o Espírito","41":"Chuvas de Bênçãos","42":"Vive Em Mim","43":"Vem, Santo Espírito, Agora","44":"O Santo Espírito","45":"Suave Espírito","46":"Dia de Chuva","47":"Cheios do Espírito","48":"O Poder Do Espírito","49":"Que Firme Alicerce!","50":"Que Alicerce Seguro","51":"Dá-me a Bíblia","52":"Novas de Amor e Vida","53":"Que Diz a Bíblia?","54":"Unidos Pela Palavra","55":"Tua Palavra","56":"Nossa Inspiração","57":"A Palavra do Senhor","58":"O Pão da Vida","59":"Por Belezas Naturais","60":"Ao Deus De Abraão Louvai","61":"Vós, Criaturas do Senhor","62":"Quão Grande És Tu","63":"O Mundo É de Meu Deus","64":"Vaso Novo","65":"Das Mãos do Criador","66":"Não Há Outro Igual a Você","67":"Restaura Em Mim","68":"Restaura","69":"Obrigado, Bom Pai","70":"A Real Bandeira","71":"Vitória Em Cristo","72":"Firme Nas Promessas","73":"Castelo Forte","74":"Grande Comandante","75":"Fé é a Vitória","76":"Vencedor Cada Dia","77":"Ó Cristãos, Avante!","78":"Um Vencedor","79":"Noite de Paz","80":"Soou Em Meio À Noite Azul","81":"Surgem Anjos Proclamando","82":"Num Berço de Palha","83":"Canção da Manjedoura","84":"Ó Vinde, Adoremos","85":"Estrela de Luz","86":"Nasce Jesus","87":"Belém, Bendita És","88":"Cristo Nasceu","89":"Natal, Feliz Natal!","90":"Glória Ao Rei Que Vos Nasceu","91":"Ó Noite Santa","92":"Onde Estavam?","93":"Nasceu o Salvador","94":"Vestido Em Linho","95":"Amor Que por Amor Desceste","96":"Foi Amor","97":"Por Que Me Amou Assim?","98":"Conta-me a História de Cristo","99":"Conta-me A Velha História","100":"A Doce História","101":"Seu Maravilhoso Olhar","102":"Ó Vem, Emanuel!","103":"Rude Cruz","104":"Na Senda do Calvário","105":"Oh, Fronte Ensanguentada!","106":"Cristo No Horto","107":"Na Cruz Morri Por Ti","108":"Foi Por Você Também","109":"Houve Alguém","110":"Monte do Calvário","111":"Ao Ver A Cruz","112":"Cordeiro de Deus","113":"'Stavas Lá?","114":"Cristo Já Ressuscitou","115":"Preciosa Graça","116":"Maravilhosa Graça","117":"Infinita Graça","118":"Imenso Amor","119":"Graça de Deus","120":"Graça","121":"Por Um Pecador Qual Eu","122":"Só Um Passo","123":"Seu Sangue Tem Poder","124":"Deixa a Luz do Céu Entrar","125":"A Terna Voz do Salvador","126":"Foge Para o Monte","127":"Vida Em Olhar","128":"Se Tu Buscares a Jesus","129":"Deixa Entrar o Rei da Glória","130":"Jesus Está Esperando","131":"Manso e Suave","132":"Pra Quem Nada Tem","133":"Ó Vem, Aflito Coração","134":"Junto À Cruz","135":"Vinde Às Águas","136":"Quero Estar Ao Pé da Cruz","137":"Pai, Eu Me Achego A Ti","138":"Tal Qual Estou","139":"Sou de Jesus Agora","140":"Ao Pé da Cruz de Cristo","141":"Cristo Tocou-me","142":"Perdão, Poder e Paz","143":"Ao Olhar Pra Cruz","144":"Foi Na Cruz","145":"É Jesus o Salvador","146":"Eu Não Sou Mais Eu","147":"Jesus Me Transformou","148":"Jesus Achou-me","149":"Pedras","150":"Ó Jesus, Habita Em Mim","151":"Amor Glorioso","152":"A Voz de Jesus","153":"O Que Penso de Meu Mestre","154":"Alvo Mais Que a Neve","155":"Meu Cálice Transborda","156":"Remido","157":"Jesus Me Remiu","158":"Creio Em Milagres","159":"Um Novo Nome Lá Na Glória","160":"Crescendo Em Graça","161":"Salva-me Também","162":"Sou de Jesus","163":"Para o Céu Por Jesus Irei","164":"Meu Nome Em Suas Mãos","165":"Hoje Sou Feliz","166":"Caminhando","167":"Tão Triste Eu Andava","168":"Eu Achei","169":"Salvo Em Jesus","170":"Oh, Que Belo Hino Deus Me Deu","171":"Com Cristo No Meu Coração","172":"Ando Sempre Alegre","173":"Que Prazer É Ser de Cristo","174":"Que Consolo e Paz!","175":"De Ti Careço, Ó Deus","176":"Nunca Desanimes","177":"Conduze-me, Meu Mestre","178":"Deus Cuidará de Ti","179":"Eu Sei Em Quem Eu Creio","180":"Nunca Te Deixarei","181":"Cuidará de Mim Também","182":"Eu Pertenço Ao Meu Rei","183":"Oh, Não Temas, Sou Contigo","184":"Quero Ter Jesus Comigo","185":"Cada Momento","186":"Ó Mestre, O Mar Se Revolta","187":"Refúgio Em Temporal","188":"Minha Esperança","189":"Deus Sabe, Deus Ouve, Deus Vê","190":"Pertenço a Cristo","191":"Olha Com Fé Para Cima","192":"Brilho Celeste","193":"Sob Suas Asas","194":"Tem Fé Em Deus","195":"Minha Fé Bem Segura Está","196":"Ao Jesus Me Tomar a Mão","197":"Sou Feliz Com Jesus","198":"Deus Vos Guarde","199":"Ao Passares Pelas Águas","200":"Nunca Me Deixar","201":"Dia a Dia","202":"Não Ando Só","203":"Abrigo Na Rocha","204":"Meu Divino Protetor","205":"Ergo Os Meus Olhos","206":"Fixa Teus Olhos No Mestre","207":"Confiei no Meu Senhor","208":"Confia Em Deus","209":"Todas As Coisas Contribuem","210":"Sempre Confiante","211":"Jesus Meu Guia É","212":"Bendita Segurança","213":"Não Me Esqueci de Ti","214":"Não Há o Que Temer","215":"A Única Saída","216":"Pode Cair o Mundo","217":"Fé Dos Nossos Pais","218":"Ouve-nos, Pastor Divino","219":"Da Igreja o Fundamento","220":"Fortalece Tua Igreja","221":"Somos Igreja","222":"Somos Um Pequeno Povo","223":"Há Um Dever","224":"Mensagem Ao Mundo","225":"Dai-nos Luz","226":"Cristo Nos Conclama","227":"Se Cristo For Comigo","228":"Onde Quer Que Seja","229":"Trabalho Cristão","230":"Ao Mundo Vou Contar","231":"Trabalhar e Orar","232":"Jesus Precisa de Ti","233":"Brilha Por Cristo Em Teu Viver","234":"Hoje Ajuda a Alguém","235":"Somos Teus, Senhor","236":"Transbordando em Amor","237":"A Colheita","238":"Oração pela Missão","239":"Geração Esperança","240":"Brilha Por Ti","241":"A Todo Semelhante Meu","242":"Benditos Laços","243":"Jesus, Pastor Amado","244":"Ó Vem À Igreja Comigo","245":"Lado a Lado","246":"Em Família","247":"Unidos em Cristo","248":"Encontros","249":"Oh, Que Belo Hino Deus Me Deu","250":"A Jesus Seguir Eu Quero","251":"Meu Jesus Está Chamando","252":"Volto Ao Lar","253":"Importa Renascer","254":"Agora Posso Ver","255":"As Águas Batismais","256":"A Ceia do Senhor","257":"Senhor, Tu Nos Convidas","258":"A Última Ceia","259":"Em Memória De Ti","260":"Em Memória de Mim","261":"Quem Se Dispõe a Ir?","262":"Irei Aonde Jesus Mandar","263":"Mãos","264":"Envio a Ti","265":"Faz-me Um Servo","266":"No Serviço do Meu Rei","267":"As Searas Maduras","268":"Compensa Servir a Jesus","269":"Sal da Terra","270":"Vaso de Bênção","271":"Vaso de Honra","272":"Através de Nós","273":"A Escola Sabatina","274":"O Encontro","275":"Hino dos Aventureiros","276":"Hino dos Desbravadores","277":"Bem Aventurança","278":"A Voz de Deus","279":"A Verdade Brilhará","280":"O Espírito de Profecia","281":"Filhos da Promessa","282":"Em Sua Presença","283":"Crer e Observar","284":"Obedecer É Melhor","285":"Eu Amo a Tua Lei","286":"Tua Lei","287":"A Lei de Deus","288":"Fiel a Toda Prova","289":"A Tua Lei","290":"Do Santo Sábado És Senhor","291":"Sábado do Meu Senhor","292":"Sábado","293":"O Sábado Chegou","294":"Lembre-se do Sábado","295":"Sábado Bendito","296":"Bem-vindo o Sábado","297":"Dia de Esperança","298":"Deus Fez o Sábado Para Mim","299":"Dia Santo","300":"Tempo de Ser Santo","301":"Toma, Ó Deus, Meu Coração","302":"Tudo Entregarei","303":"Minha Entrega","304":"Que Te Darei, Meu Mestre?","305":"Sobre o Altar","306":"Eis-nos Prontos","307":"Conta As Bênçãos","308":"Faze Como Daniel","309":"Em Tuas Mãos","310":"Entrega","311":"Inteiramente Fiel","312":"Nas Tuas Mãos","313":"Tudo Para Deus","314":"Se Ele Não For o Primeiro","315":"A Cristo Eu Amo","316":"Achei Um Grande Amigo","317":"Amigo Mui Precioso","318":"Cantarei de Meu Jesus","319":"Cristo É Tudo Para Mim","320":"Eu Te Amo, Meu Mestre","321":"Jesus É Melhor","322":"Jesus Me Guia","323":"Há Um Amigo","324":"Jesus Teu Nome Satisfaz","325":"Junto ao Bondoso Deus","326":"Manancial de Toda Bênção","327":"Não Há Amigo Igual a Cristo","328":"Meu Deus e Eu","329":"Não Há Nome Mais Amável","330":"O Melhor Amigo","331":"Nome Precioso","332":"Tudo És Pra Mim","333":"Oh, Que Amigo Em Cristo Temos!","334":"Oh, Eu Amo A Cristo!","335":"Precioso É Jesus Para Mim","336":"Salmo dos Salmos","337":"Amor Nos Faz Contentes","338":"Deus Não Se Cansa de Amar","339":"Eu Sou Um Pobre Peregrino","340":"Sou Forasteiro Aqui","341":"Mágoas","342":"Eu Não Te Deixarei","343":"Meu Refúgio Está No Monte","344":"Confiarei","345":"Novo Dia Chegará","346":"Como Agradecer","347":"Obrigado","348":"Graças","349":"Gratidão","350":"Senhor Jesus, Muito Obrigado","351":"Jesus, Muito Obrigado","352":"Luz Bendita, Luz Gloriosa","353":"É Prazer Servir a Cristo","354":"Paz","355":"Sempre Alegre","356":"Tenho Um Hino Em Meu Coração","357":"Bendita Hora De Oração","358":"Só Com Teu Deus","359":"Lugar de Paz","360":"Deus Ouve, Deus Responde","361":"Deus Nos Ouvirá","362":"O Melhor Lugar do Mundo","363":"O Jardim de Oração","364":"Que Tempo Já Faz?","365":"Santa Hora De Oração","366":"No Jardim","367":"Falar Com Deus","368":"Ao Teu Lado Quero Andar","369":"Seguindo A Jesus","370":"Bem Junto A Cristo","371":"Cada Vez Mais Puro","372":"Abre, Senhor, Os Olhos Meus","373":"Deixa-me Contigo Andar","374":"Contigo, Ó Deus, Almejo Andar","375":"Canção da Vida","376":"Cristo, Dá-nos Tua Paz","377":"Mais de Cristo","378":"Mais Perto Quero Estar","379":"Fala À Minh’alma","380":"Sonda-me, Ó Deus","381":"Teu Divinal Amor","382":"Minha Oração","383":"Em Mim Vem Habitar","384":"O Teu Querer","385":"Música Celeste","386":"Abre Meus Olhos","387":"Jesus, Não Eu","388":"Sê Minha Vida","389":"Minha Cruz","390":"Pegadas","391":"Queremos Dar Louvor","392":"Ser Igual A Cristo","393":"Vem Comigo Habitar","394":"De Hoje Em Diante","395":"Vem Brilhar","396":"Vem Brilhar Em Mim","397":"Eu Só Quero Estar Onde Estás","398":"Pai, Vive Em Mim","399":"O Céu é Jesus","400":"Mais Semelhante a Jesus","401":"Quero Ter Jesus","402":"Perto de Jesus","403":"Renova-me","404":"Sempre de Jesus","405":"Vem, Ó Senhor","406":"Pés Na Terra, Olhos No Céu","407":"O Poder do Amor","408":"Abençoa Este Lar","409":"Amor No Lar","410":"Vem Entre Nós Morar","411":"Bem de Manhã","412":"Bem Cedinho Sempre Busco","413":"Vigiar e Orar","414":"Desponta o Sol","415":"Luzes da Aurora","416":"Surge a Alvorada","417":"Perto do Lar","418":"Finda o Dia","419":"Prece Vespertina","420":"Hora Feliz do Pôr do Sol","421":"Oração Para Uma Criança","422":"Presente de Valor","423":"Não Os Impeçais","424":"Canção Para Meu Bebê","425":"Ouço o Clamor do Bom Pastor","426":"Cristo Ama As Criancinhas","427":"Venham, Crianças","428":"Joias Preciosas","429":"Quando O Livro Aberto For","430":"O Juízo","431":"Vem o Grande Dia","432":"Sangue Precioso de Cristo","433":"Sumo Sacerdote","434":"Santuário","435":"Acima do Céu","436":"E Me Fareis Um Santuário","437":"Chegou a Hora","438":"Quando For Chamado","439":"Quando Deus Fizer Chamada","440":"Breve Jesus Voltará","441":"Vencendo Vem Jesus","442":"Jesus Voltará","443":"Cristo Virá Outra Vez","444":"Oh, Que Esperança!","445":"O Rei Já Perto Está","446":"Cristo Vem","447":"Vigiai, Cristãos","448":"Nós o Veremos","449":"Quando o Rei Vier","450":"Guarda, Vê Se Muito Falta","451":"Grande Alegria","452":"Cristo Não Tarda a Voltar","453":"Anunciai Pelas Montanhas","454":"A Manhã Gloriosa","455":"Verei Jesus","456":"Bela Manhã","457":"Jesus Vem Logo","458":"Não Tardará","459":"Cada Dia Mais Perto","460":"Decidi Olhar Pra o Amanhã","461":"Jesus Precisa Voltar","462":"Será de Manhã?","463":"Espero A Manhã Gloriosa","464":"Não Desistir","465":"O Dia Não Sei","466":"Um Pouco Mais","467":"Até Quando?","468":"Quase No Lar","469":"Enquanto Ele Não Vem","470":"Rocha Eterna","471":"Porque Ele Vive","472":"Ó Alegrai-vos, Filhos de Sião","473":"Morte e Ressurreição","474":"Eu Espero","475":"Se Não Houver Amanhã","476":"Hei de Ver","477":"Face a Face","478":"Sim, Glória Haverá No Final","479":"Herdeiro do Reino","480":"O Eterno Lar","481":"No Celeste Lar Glorioso","482":"Junto Ao Rio Jordão","483":"Vamos Ver Jesus Ali","484":"Além do Céu Azul","485":"Estrelas Terei","486":"Até Então","487":"Primeiro Quero Ver Meu Salvador","488":"Eu Vou Para O Céu","489":"Cristo Foi Preparar Um Lugar","490":"Tão Grato Me É Lembrar","491":"Há Um Rio Cristalino","492":"Lar Feliz","493":"Almejo o Lar","494":"Doce Lar","495":"Glória Perene","496":"Além do Rio","497":"Inda é Longe Canaã?","498":"Lindo País","499":"Mansão Sobre o Monte","500":"Oh, Nunca Separar!","501":"Para Além Das Montanhas","502":"Saudade","503":"Vale do Éden Formoso","504":"Mais Perto Desse Lar","505":"Muito Além do Sol","506":"Eu Não Preciso Mais Sonhar","507":"Jamais Se Diz Adeus Ali","508":"Cristo Fez Tudo Muito Bom","509":"A Criação","510":"Aquarela do Senhor","511":"Eu Sou Uma Obra de Arte","512":"Cada Dia","513":"Ver Jesus Em Você","514":"Fruto da Criação","515":"Sabe Quantas Estrelinhas","516":"Grande Artista","517":"Meu Deus É Tão Grande","518":"O Dia Em Que Deus Criou o Mundo","519":"O Amigo do Coração","520":"Cristo É o Número Um","521":"O Espírito Santo","522":"Eu Quero Esse Poder","523":"Sim, Cristo Me Ama","524":"Jesus Me Quer Bem","525":"Deus Sempre Me Ama","526":"Quem Orou Três Vezes?","527":"Aonde Quer Que Eu Vá","528":"Quando Estou Com Medo","529":"Se Deus É Por Nós","530":"Lâmpada Para Os Meus Pés","531":"A Bíblia","532":"Louvem a Jesus","533":"Louvai-o","534":"Eu Digo Não","535":"Santa Lei de Deus","536":"São Dez Os Mandamentos","537":"Sábado, o Dia Mais Feliz","538":"Dia Especial","539":"Deus Mandou o Sol Brilhar","540":"Quero Bem Alegre Obedecer","541":"Cria Em Mim, Ó Deus","542":"Vem, Ó Jesus","543":"É Bom Ter Jesus no Coração","544":"Entrega Teu Caminho Ao Senhor","545":"Sou Feliz","546":"Quero Servir a Jesus","547":"Eu Sei Por Que Nasci","548":"O Milagre da Vida","549":"Eu Sou Importante","550":"Deus Tem Um Plano Pra Mim","551":"Minha Pequenina Luz","552":"Meus Talentos Vou Usar","553":"Minha Vida É uma Viagem","554":"Sou Aventureiro","555":"Um Lugar Feliz É o Céu","556":"Lá No Céu","557":"O Céu","558":"O Senhor Está Em Seu Templo","559":"Sinto a Presença do Senhor","560":"A Glória da Tua Presença","561":"Santo Somente é o Senhor","562":"Santo És, Senhor","563":"Sua Glória","564":"Vamos Adorar","565":"Adoração","566":"Oh, Adorai","567":"Intróito","568":"Invocação","569":"Nosso Maravilhoso Deus","570":"Maravilhoso Deus","571":"Tu És Digno","572":"Ofertório","573":"Venho Te Adorar","574":"Teu É Nosso Coração","575":"Entrego a Ti","576":"Humildade e Gratidão","577":"Quero Me Entregar","578":"Humilde Oração","579":"Ao Orarmos, Senhor","580":"Oração de Súplica","581":"Ouve-nos, Senhor","582":"Pai, Venho A Ti","583":"Entregamos Em Tuas Mãos","584":"Prece de Gratidão","585":"Vem, Espírito Santo","586":"Venham Todos","587":"Chegou a Hora de Adorar ao Senhor","588":"Deixai Vir a Mim os Pequeninos","589":"Fala, Senhor","590":"Queremos Te Pedir","591":"Estejas Conosco","592":"Graça, Amor e Comunhão","593":"Amigo, Não Saia Sem Cristo","594":"Bênção Final","595":"A Bênção","596":"Vem, Senhor","597":"Santo Lugar","598":"Que Deus Te Abençoe!","599":"Que o Senhor Nos Abençoe!","600":"Em Paz Eu Vou"};
+const CAMPOS_HINO=['hinoIni','l1','l2','l3','hinoFinal','hinoFim'];
+const completar=v=>{const m=v.match(/^\s*(?:(?:nha|hasd)[\s-]*)?0*(\d{1,3})\s*$/i);return m&&HINOS[+m[1]]?`${+m[1]} - ${HINOS[+m[1]]}`:v};
+const $=i=>document.getElementById('c_'+i), campos=f=>[...$(f).querySelectorAll('input,select')];
+const DIAS={sabado:{form:'f',p:'',dow:6,nome:'sábado',key:'programa-sabado',aba:'abaSabado'},quarta:{form:'fq',p:'q_',dow:3,nome:'quarta-feira',key:'programa-quarta',aba:'abaQuarta'}};
+DIAS.domingo={form:'fd',p:'d_',dow:0,nome:'domingo',key:'programa-domingo',aba:'abaDomingo'};
+let dia='sabado';
+const val=i=>$(i).value.trim();
+function proximo(dow){const d=new Date();d.setDate(d.getDate()+((dow-d.getDay()+7)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function atualizar(k){
+  const c=DIAS[k], d=$(c.p+'data').value;
+  if(k==='sabado')$('outras').hidden=$('mesma').checked;
+  if(k!=='sabado')for(const n of ['hinoIni','hinoFinal']){const m=$(c.p+'tipo_'+n).value==='musical';$(c.p+n).hidden=m;$(c.p+'msg_'+n).hidden=!m}
+  $(c.p+'aviso').textContent=d&&new Date(d+'T12:00').getDay()!==c.dow?'Atenção: essa data não é '+(k==='quarta'?'uma ':'um ')+c.nome+'.':'';
+}
+function salvar(k){try{localStorage.setItem(DIAS[k].key,JSON.stringify(Object.fromEntries(campos(DIAS[k].form).map(e=>[e.id,e.type==='checkbox'?e.checked:e.value]))))}catch(_){}}
+function abrir(k){
+  dia=k;
+  for(const [n,c] of Object.entries(DIAS)){$(c.form).hidden=n!==k;$(c.aba).toggleAttribute('aria-current',n===k)}
+  $('msg').textContent='';
+  try{localStorage.setItem('programa-aba',k)}catch(_){}
+}
+for(const [k,c] of Object.entries(DIAS)){
+  try{const s=JSON.parse(localStorage.getItem(c.key)||'{}');campos(c.form).forEach(e=>{if(e.id in s){if(e.type==='checkbox')e.checked=s[e.id];else e.value=s[e.id]}})}catch(_){}
+  if(!$(c.p+'data').value)$(c.p+'data').value=proximo(c.dow);
+  atualizar(k);
+  $(c.form).addEventListener('input',()=>{atualizar(k);salvar(k);$('msg').textContent=''});
+  $(c.form).addEventListener('submit',e=>e.preventDefault());
+  CAMPOS_HINO.forEach(n=>{const e=$(c.p+n);if(e)e.addEventListener('change',()=>{
+    const antes=e.value;e.value=completar(antes);salvar(k);
+    if(/^\s*\d+\s*$/.test(e.value))$('msg').textContent='Hino '+antes.trim()+' não está na lista. Confira o número.';
+  })});
+  $(c.aba).onclick=()=>abrir(k);
+}
+const hoje=new Date().getDay();
+let inicial=hoje===0?'domingo':hoje<=3?'quarta':'sabado';
+try{const a=localStorage.getItem('programa-aba');if(DIAS[a])inicial=a}catch(_){}
+abrir(inicial);
+let armado=0;
+$('limpar').onclick=()=>{
+  const c=DIAS[dia];
+  if(Date.now()-armado>4000){armado=Date.now();$('msg').textContent='Toque em Limpar de novo para apagar os campos deste dia.';return}
+  armado=0;$(c.form).reset();$(c.p+'data').value=proximo(c.dow);atualizar(dia);salvar(dia);$('msg').textContent='Campos apagados.';
+};
+
+let LOGO=null;const carregaLogo=()=>fetch('logo.png').then(r=>r.blob()).then(b=>new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=()=>ok(null);f.readAsDataURL(b)})).catch(()=>null);
+function montarPDF(){
+  const c=DIAS[dia], quarta=dia==='quarta', domingo=dia==='domingo', rotulo={sabado:'Sábado',quarta:'Quarta',domingo:'Domingo'}[dia], alt=dia==='sabado'?7.4:10.4;
+  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'a4'});
+  const NAVY=[20,35,63],GOLD=[184,149,74],INK=[30,38,56],MUT=[112,118,134],CREAM=[248,245,238],LINE=[226,220,206];
+  const [a,m,d]=($(c.p+'data').value||proximo(c.dow)).split('-');
+  const m1=val('m1'), m2=$('mesma').checked?m1:val('m2'), m3=$('mesma').checked?m1:val('m3');
+  const vazio='—';
+  doc.setFillColor(...NAVY);doc.rect(0,0,210,36,'F');
+  doc.setFillColor(...GOLD);doc.rect(0,36,210,1.4,'F');
+  doc.setFillColor(255,255,255);doc.roundedRect(12,2.5,31,31,2.5,2.5,'F');if(LOGO)doc.addImage(LOGO,'PNG',13.5,4,28,28,'logo','FAST');
+  doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(217,189,124);doc.setCharSpace(1);
+  const sup='IGREJA ADVENTISTA DO SÉTIMO DIA';doc.text(sup,105-(doc.getTextWidth(sup)+sup.length)/2,11);doc.setCharSpace(0);
+  doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(255,255,255);doc.text('Programa de Adoração MR',105,21,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(232,226,212);doc.text(`Culto de ${rotulo}  •  ${d}/${m}/${a}`,105,29.5,{align:'center'});
+  let y=43;
+  doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.setFont('helvetica','bold');
+  doc.text('HORÁRIO',17,y);doc.text('TEMPO',36,y);doc.text('ATIVIDADE',54,y);doc.text('RESPONSÁVEL',196,y,{align:'right'});
+  y+=2.5;
+  const ajusta=(t,w,s)=>{doc.setFontSize(s);while(s>6&&doc.getTextWidth(t)>w)doc.setFontSize(s-=.25);return t};
+  function secao(t){doc.setFillColor(...NAVY);doc.roundedRect(12,y,186,7,1.5,1.5,'F');doc.setFillColor(...GOLD);doc.rect(12,y,2,7,'F');
+    doc.setFont('times','bold');doc.setFontSize(11.5);doc.setTextColor(255,255,255);doc.text(t,105,y+4.9,{align:'center'});y+=7}
+  let z=0;
+  function linha(hora,tempo,ativ,resp,sub=[],resp2=''){
+    const h=alt+sub.length*4.7, o=(alt-7.4)/2;
+    if(z++%2){doc.setFillColor(...CREAM);doc.rect(12,y,186,h,'F')}
+    doc.setDrawColor(...LINE);doc.setLineWidth(.2);doc.line(12,y+h,198,y+h);
+    doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...NAVY);doc.text(hora,17,y+5+o);
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text(tempo,36,y+5+o);
+    doc.setTextColor(...INK);ajusta(ativ,96,10);doc.text(ativ,54,y+5+o);
+    doc.setTextColor(...INK);ajusta(resp||'',42,9);doc.text(resp||'',196,y+5+o,{align:'right'});
+    sub.forEach((s,i)=>{doc.setFont('helvetica','italic');doc.setTextColor(132,100,36);ajusta(s,94,9.5);doc.text(s,57,y+9.6+o+i*4.7)});
+    if(resp2){doc.setFont('helvetica','normal');doc.setTextColor(...INK);ajusta(resp2,42,9);doc.text(resp2,196,y+9.6+o,{align:'right'})}
+    y+=h;
+  }
+  const momento=(hora,n,titulo)=>val(c.p+'tipo_'+n)==='musical'
+    ?linha(hora,'5 min','Mensagem musical',val(c.p+'msg_'+n)||'A definir')
+    :linha(hora,'5 min',titulo,'Equipe de regentes',[completar(val(c.p+n))||'A definir']);
+  if(domingo){
+  secao('Culto de Domingo');
+  const h=id=>completar(val(id))||'A definir';
+  const ld=['d_l1','d_l2','d_l3'].map(i=>completar(val(i))).filter(Boolean);
+  linha('18:45','2 min','Boas-vindas e oração','Regente');
+  linha('18:47','13 min','Louvor (3 músicas)','Equipe de regentes',ld.length?ld:['A definir']);
+  linha('19:00','5 min','Oração','Ancião');
+  linha('19:05','5 min','Momento de saúde','Sonoplastia / MS');
+  momento('19:10','hinoIni','Hino inicial');
+  linha('19:15','35 min','Mensagem bíblica',val('d_sermao'));
+  momento('19:50','hinoFinal','Hino final');
+  linha('19:55','5 min','Oração final e hino de despedida',val('d_oracao')||val('d_sermao'),[h('d_hinoFim')],'Equipe de regentes');
+  } else if(!quarta){
+  secao('Escola Sabatina');
+  linha('08:50','8 min','Música ambiente','Sonoplastia / Ancião');
+  linha('08:58','2 min','Vídeo contagem regressiva - Escola Sabatina','Sonoplastia');
+  linha('09:00','4 min','Hino inicial','Equipe de regentes',[completar(val('hinoIni'))||vazio]);
+  linha('09:04','2 min','Oração em pé','Equipe de regentes');
+  linha('09:06','5 min','Informativo Mundial - vídeo','Sonoplastia');
+  linha('09:11','42 min','Introdução ao estudo da lição','');
+  linha('09:53','2 min','Agradecimento e convite para a próxima semana','');
+  linha('09:55','5 min','Mensagem musical',m1);
+  y+=3;z=0;secao('Culto de Adoração');
+  linha('10:00','1 min','Vídeo abertura do culto','Sonoplastia');
+  const lv=['l1','l2','l3'].map(i=>completar(val(i))).filter(Boolean);
+  linha('10:01','14 min','Louvor (3 músicas)','Equipe de regentes',lv.length?lv:[vazio]);
+  linha('10:15','5 min','Adoração infantil','Sonoplastia',['HASD 587A - Chegou a Hora de Adorar ao Senhor','HASD 587B - Chegou a Hora de Adorar ao Senhor']);
+  linha('10:20','5 min','Motivação pastoral - anúncios'+(val('tema')?' - '+val('tema'):''),val('anuncios'));
+  linha('10:25','10 min','Provai e Vede - vídeo','Sonoplastia',['Recolhimento das Ofertas (Tudo vem de Ti) (App)']);
+  linha('10:35','5 min','Oração intercessora',val('intercessora'),['HASD 367 1ª parte - Falar com Deus (antes da oração)','HASD 367 2ª parte - Falar com Deus (após a oração)']);
+  linha('10:40','5 min','Mensagem musical',m2);
+  linha('10:45','45 min','Mensagem bíblica',val('sermao'));
+  linha('11:30','5 min','Mensagem musical',m3);
+  linha('11:35','5 min','Oração final',val('oracaoFim'));
+  linha('11:40','','Hino de despedida','Sonoplastia',[completar(val('hinoFim'))||vazio]);
+  } else {
+  secao('Culto de Oração');
+  const h=id=>completar(val(id))||'A definir';
+  const lq=['q_l1','q_l2','q_l3'].map(i=>completar(val(i))).filter(Boolean);
+  linha('19:55','5 min','Fundo musical e vídeo','Sonoplastia');
+  linha('20:00','10 min','Boas-vindas - Oração e louvor','Equipe de regentes',lq.length?lq:['A definir']);
+  linha('20:10','8 min','Momento de oração em grupo','Ancião');
+  linha('20:18','2 min','Oração geral pelos pedidos','Ancião');
+  momento('20:20','hinoIni','Hino inicial (em pé)');
+  linha('20:25','25 min','Mensagem bíblica',val('q_sermao'));
+  momento('20:50','hinoFinal','Hino final');
+  linha('','','Oração final',val('q_oracao')||val('q_sermao'));
+  linha('20:55','5 min','Hino de despedida','Equipe de regentes',[h('q_hinoFim')]);
+  }
+  y+=6;
+  if(!domingo||['anciao','regencia','sonoplasta'].some(i=>val(c.p+i)))
+  [['ANCIÃO DO DIA','anciao'],['EQUIPE DE REGÊNCIA','regencia'],['SONOPLASTA','sonoplasta']].forEach(([t,id],i)=>{
+    const x=12+i*63;
+    doc.setFillColor(...CREAM);doc.roundedRect(x,y,60,17,2,2,'F');doc.setFillColor(...GOLD);doc.rect(x+22,y,16,.9,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text(t,x+30,y+5.5,{align:'center'});
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...INK);
+    let s=10,ls=doc.splitTextToSize(val(c.p+id)||vazio,55);
+    while(ls.length>2&&s>6){doc.setFontSize(s-=.5);ls=doc.splitTextToSize(val(c.p+id),55)}
+    doc.text(ls,x+30,y+11,{align:'center'});
+  });
+  return {doc,nome:`Programa ${rotulo.replace('á','a')} ${d}-${m}-${a}.pdf`};
+}
+
+// Dentro do Claude o download passa pelo recurso "downloads"; fora dele (GitHub Pages), pelo navegador.
+let claudeDl=null;
+$('gerar').onclick=async()=>{
+  if(!window.jspdf){$('msg').textContent='Sem internet: não foi possível carregar o gerador de PDF.';return}
+  if(!LOGO)LOGO=await carregaLogo();
+  const {doc,nome}=montarPDF(), blob=doc.output('blob');
+  try{
+    if(claudeDl)await claudeDl.save({filename:nome,data:blob});
+    else if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[new File([blob],nome,{type:'application/pdf'})]}))
+      await navigator.share({files:[new File([blob],nome,{type:'application/pdf'})]});
+    else{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=nome;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+    $('msg').textContent='PDF gerado: '+nome;
+  }catch(e){$('msg').textContent='O PDF não foi salvo. Toque em Gerar PDF para tentar de novo.'}
+};
+
+})();
 $("meses").children[mes-1].scrollIntoView({inline:"center",block:"nearest"});
 </script>
 </body>
