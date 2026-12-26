@@ -504,7 +504,7 @@ function montarPDF(){
   const vazio='—';
   doc.setFillColor(...NAVY);doc.rect(0,0,210,36,'F');
   doc.setFillColor(...GOLD);doc.rect(0,36,210,1.4,'F');
-  doc.setFillColor(255,255,255);doc.roundedRect(12,2.5,31,31,2.5,2.5,'F');if(LOGO)doc.addImage(LOGO,'PNG',13.5,4,28,28,'logo','FAST');
+  doc.setFillColor(255,255,255);doc.roundedRect(14,7,22,22,2,2,'F');if(LOGO)doc.addImage(LOGO,'PNG',15,8,20,20,'logo','FAST');
   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(217,189,124);doc.setCharSpace(1);
   const sup='IGREJA ADVENTISTA DO SÉTIMO DIA';doc.text(sup,105-(doc.getTextWidth(sup)+sup.length)/2,11);doc.setCharSpace(0);
   doc.setFont('times','bold');doc.setFontSize(22);doc.setTextColor(255,255,255);doc.text('Programa de Adoração MR',105,21,{align:'center'});
